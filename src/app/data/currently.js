@@ -14,7 +14,7 @@ export const currently = {
   tiles: [
     { src: "/images/currently/cafe.jpg", caption: "matcha", ratio: "square", taped: true },
     { src: "/images/currently/golf.jpeg", caption: "golf", ratio: "wide", taped: false },
-    { src: "/images/currently/3.jpeg", caption: "watching dramas", ratio: "square", taped: false },
+    { src: "/images/currently/netflix.jpg", caption: "dramas", ratio: "square", taped: false },
   ],
 
   // spotify

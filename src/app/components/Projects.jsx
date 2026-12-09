@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { projectList } from "@/app/data/projects";
 import ProjectImageCarousel from "./ProjectImageCarousel";
 import ProjectModal from "./ProjectModal";
 import { ArrowLink, Chip, Reveal, SectionHead } from "./ui";
@@ -26,7 +24,7 @@ function GalleryCard({ project, delay, onOpen, extraClass = "" }) {
         className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[4px] border border-line-soft bg-sage-50"
         onClick={onOpen}
       >
-        <ProjectImageCarousel pics={pics} title={title} variant="card" />
+        <ProjectImageCarousel pics={pics} title={title} names={project.picNames} variant="card" />
         {pics.length > 1 && (
           <span className="pointer-events-none absolute right-1.5 top-1.5 z-10 rounded-[3px] bg-[rgba(0,0,0,0.55)] px-1.5 py-px text-[0.6875rem] text-white">
             View details
@@ -45,12 +43,12 @@ function GalleryCard({ project, delay, onOpen, extraClass = "" }) {
           )}
         </div>
 
-        <h3 className="clamp-2 min-h-[2.9em] font-hand text-[1rem] font-semibold leading-[1.45] text-ink">
+        <h3 className="min-h-[2.9em] font-hand text-[1rem] font-semibold leading-[1.45] text-ink">
           <button
             type="button"
             onClick={onOpen}
             aria-haspopup="dialog"
-            className="cursor-pointer border-0 bg-transparent p-0 text-left font-[inherit] text-inherit hover:text-sage-ink"
+            className="clamp-2 block cursor-pointer border-0 bg-transparent p-0 text-left font-[inherit] text-inherit hover:text-sage-ink"
           >
             {title}
           </button>
@@ -85,85 +83,7 @@ function GalleryCard({ project, delay, onOpen, extraClass = "" }) {
   );
 }
 
-function TableView() {
-  return (
-    <Reveal className="overflow-x-auto">
-      <table className="w-full min-w-[820px] table-fixed border-collapse text-[0.875rem]">
-        {/* Fixed proportions: titles get room, Links never gets squeezed off. */}
-        <colgroup>
-          <col className="w-[27%]" />
-          <col className="w-[6%]" />
-          <col className="w-[14%]" />
-          <col className="w-[16%]" />
-          <col className="w-[28%]" />
-          <col className="w-[9%]" />
-        </colgroup>
-        <thead>
-          <tr>
-            {["Project", "Year", "Type", "Result", "Tech stack", "Links"].map((h) => (
-              <th
-                key={h}
-                className="border-b border-line pb-[7px] pr-3 pt-[7px] text-left text-[0.75rem] font-normal text-muted"
-              >
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {projectList.map((p) => (
-            <tr key={p.number} className="transition-colors hover:bg-[var(--hover)]">
-              <td className="border-b border-line-soft py-2.5 pr-3 align-top font-semibold">
-                {p.title}
-              </td>
-              <td className="border-b border-line-soft py-2.5 pr-3 align-top text-[0.75rem] text-muted tnum">
-                {p.month_year}
-              </td>
-              <td className="border-b border-line-soft py-2.5 pr-3 align-top">
-                <Chip tone="grey" wrap>
-                  {p.category.replace("Coursework: ", "")}
-                </Chip>
-              </td>
-              <td className="border-b border-line-soft py-2.5 pr-3 align-top">
-                {p.achievement ? (
-                  <Chip tone="sakura" wrap>
-                    {p.achievement}
-                  </Chip>
-                ) : (
-                  <span className="text-[0.75rem] text-muted">&mdash;</span>
-                )}
-              </td>
-              <td className="border-b border-line-soft py-2.5 pr-3 align-top">
-                <div className="flex flex-wrap gap-1.5">
-                  {p.skills.filter(Boolean).map((s) => (
-                    <Chip key={s}>{s}</Chip>
-                  ))}
-                </div>
-              </td>
-              <td className="border-b border-line-soft py-2.5 pr-3 align-top">
-                <div className="flex flex-col gap-1">
-                  {p.link ? (
-                    <ArrowLink href={p.link}>
-                      {p.link.includes("github.com") ? "GitHub" : "Write-up"}
-                    </ArrowLink>
-                  ) : (
-                    <span className="text-[0.75rem] text-muted">&mdash;</span>
-                  )}
-                  {p.mediumLink && (
-                    <ArrowLink href={p.mediumLink}>Medium</ArrowLink>
-                  )}
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Reveal>
-  );
-}
-
-export default function Projects() {
-  const [view, setView] = useState("gallery");
+export default function Projects({ items: projectList = [] }) {
   const [page, setPage] = useState(1);
   const [openProject, setOpenProject] = useState(null);
   const rowRef = useRef(null);
@@ -182,7 +102,7 @@ export default function Projects() {
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [view]);
+  }, []);
 
   const pageCount = Math.ceil(projectList.length / PAGE_SIZE);
   const pageStart = (page - 1) * PAGE_SIZE;
@@ -197,41 +117,10 @@ export default function Projects() {
 
   return (
     <section id="projects" className="scroll-mt-14 pt-[42px] max-[600px]:pt-5">
-      <SectionHead title="Projects" note="Things I've built, broken, and shipped." />
+      <SectionHead title="Projects" note="Things I've built and shipped." />
 
-      <Reveal
-        delay={0.08}
-        className="mb-[18px] flex flex-wrap items-center gap-0.5 border-b border-line"
-      >
-        {[
-          { id: "gallery", label: "Gallery", mark: "leaf" },
-          { id: "table", label: "Table", mark: "petal" },
-        ].map(({ id, label, mark }) => {
-          const on = view === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => setView(id)}
-              className={`-mb-px inline-flex items-center gap-[7px] border-b-2 px-2.5 py-[7px] text-[0.875rem] transition-colors ${
-                on
-                  ? "border-[var(--text)] font-semibold text-ink"
-                  : "border-transparent text-muted hover:text-ink"
-              }`}
-            >
-              <span className={mark} aria-hidden="true" />
-              {label}
-              <span className="text-faint tnum">{projectList.length}</span>
-            </button>
-          );
-        })}
-      </Reveal>
-
-      {view === "gallery" ? (
-        <>
-          <div ref={rowRef} onScroll={measure} className="grid grid-cols-[repeat(auto-fill,minmax(258px,1fr))] relative items-stretch gap-3.5 max-[600px]:-mx-5 max-[600px]:flex max-[600px]:snap-x max-[600px]:snap-mandatory max-[600px]:overflow-x-auto max-[600px]:px-5 max-[600px]:pb-3 max-[600px]:scroll-pl-5 max-[600px]:[scrollbar-width:none] max-[600px]:[&::-webkit-scrollbar]:hidden">
+      <>
+          <div ref={rowRef} onScroll={measure} className="grid grid-cols-[repeat(auto-fill,minmax(258px,1fr))] auto-rows-fr relative items-stretch gap-3.5 max-[600px]:-mx-5 max-[600px]:flex max-[600px]:snap-x max-[600px]:snap-mandatory max-[600px]:overflow-x-auto max-[600px]:px-5 max-[600px]:pb-3 max-[600px]:scroll-pl-5 max-[600px]:[scrollbar-width:none] max-[600px]:[&::-webkit-scrollbar]:hidden">
             {projectList.map((project, i) => {
               const onPage = i >= pageStart && i < pageStart + PAGE_SIZE;
               return (
@@ -295,18 +184,7 @@ export default function Projects() {
             </nav>
           )}
 
-          <div className="mt-3 flex justify-center">
-            <Link
-              href="/projects"
-              className="text-[0.875rem] text-muted underline decoration-[var(--line)] underline-offset-[3px] transition-colors hover:text-sage-ink hover:decoration-[var(--sage-ink)]"
-            >
-              Open the project database
-            </Link>
-          </div>
-        </>
-      ) : (
-        <TableView />
-      )}
+      </>
 
       {openProject && (
         <ProjectModal project={openProject} onClose={() => setOpenProject(null)} />

@@ -1,7 +1,10 @@
 export const educationList = [
   {
+    short: "SMU",
+    logo: "/images/schools/smu.png",
+    level: "Master",
     school: "Singapore Management University",
-    when: "Aug 2025 - ongoing",
+    when: "Aug 2025 - Expected Mar 2027",
     current: true,
     degree: "Master of IT in Business - Artificial Intelligence Track",
     coursework: [
@@ -30,6 +33,9 @@ export const educationList = [
     // },
   },
   {
+    short: "UOW",
+    logo: "/images/schools/uow.png",
+    level: "Bachelor",
     school: "University of Wollongong",
     when: "Jan 2022 - Dec 2024",
     degree: "Bachelor of Computer Science - Cybersecurity",

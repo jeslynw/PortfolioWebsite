@@ -56,7 +56,7 @@ export default function ProjectModal({ project, onClose }) {
         </button>
 
         <div className="h-[320px] border-b border-line-soft bg-sage-50 max-[600px]:h-[230px]">
-          <ProjectImageCarousel pics={pics} title={title} variant="full" />
+          <ProjectImageCarousel pics={pics} title={title} names={project.picNames} variant="full" />
         </div>
 
         <div className="flex flex-col gap-3 px-6 pb-6 pt-5 max-[600px]:px-4">
@@ -75,7 +75,15 @@ export default function ProjectModal({ project, onClose }) {
             {title}
           </h3>
 
-          <p className="m-0 max-w-[68ch] text-[0.9375rem] leading-[1.7] text-muted">{description}</p>
+          {project.bullets ? (
+            <ul className="m-0 flex max-w-[68ch] list-disc flex-col gap-2 pl-5 text-[0.9375rem] leading-[1.7] text-muted marker:text-sage-ink">
+              {project.bullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0 max-w-[68ch] text-[0.9375rem] leading-[1.7] text-muted">{description}</p>
+          )}
 
           <div className="flex flex-wrap gap-1.5">
             {skills.filter(Boolean).map((skill) => (

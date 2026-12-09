@@ -27,7 +27,7 @@ function Arrow({ dir }) {
  * floating over the image. `variant="full"` letterboxes the whole screenshot
  * with the dots below it (the /projects detail page).
  */
-export default function ProjectImageCarousel({ pics, title, variant = "full" }) {
+export default function ProjectImageCarousel({ pics, title, names = [], variant = "full" }) {
   const [current, setCurrent] = useState(0);
   const total = pics.length;
   const hasMultiple = total > 1;
@@ -57,7 +57,7 @@ export default function ProjectImageCarousel({ pics, title, variant = "full" }) 
       <div className={`relative flex-1 ${card ? "" : "min-h-[180px]"}`}>
         <Image
           src={pics[current]}
-          alt={`${title} — image ${current + 1} of ${total}`}
+          alt={names[current] || `${title} — image ${current + 1} of ${total}`}
           fill
           sizes={card ? "(max-width: 900px) 100vw, 340px" : "(max-width: 860px) 100vw, 320px"}
           className={card ? "object-cover" : "object-contain p-3"}

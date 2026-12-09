@@ -9,8 +9,15 @@ import Projects from "./components/Projects";
 // import Writing from "./components/Writing";
 import Petals from "./components/Petals";
 import { Rule } from "./components/ui";
+import { getEducation, getExperience, getProjects } from "@/sanity/content";
 
-export default function Home() {
+export default async function Home() {
+  const [experienceList, educationList, projectList] = await Promise.all([
+    getExperience(),
+    getEducation(),
+    getProjects(),
+  ]);
+
   return (
     <div className="grid min-h-screen grid-cols-[244px_minmax(0,1fr)] items-start max-[900px]:grid-cols-1">
       <Sidebar />
@@ -28,11 +35,11 @@ export default function Home() {
           <Rule />
           <About />
           <Rule />
-          <Experience />
+          <Experience items={experienceList} />
           <Rule />
-          <Education />
+          <Education items={educationList} />
           <Rule />
-          <Projects />
+          <Projects items={projectList} />
           <Rule />
           <Toolkit />
           {/* <Rule />

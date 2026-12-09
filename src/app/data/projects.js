@@ -2,10 +2,14 @@ const projects = [
     {
         month_year: "September - November 2026",
         category: "Coursework: Deep Learning for Visual Recognition",
-        title: "",
-        description: "",
-        pics: [],
-        skills: [],
+        title: "Parameter-Efficient Fine-Tuning of Vision Transformers for Fine-Grained Image Classification",
+        description: [
+            "Profiled the frozen ViT backbone to diagnose where capacity was needed: found 56% of images sat closer to another class’s mean feature than their own, and used this to motivate a cosine classifier initialized from class means instead of a random 7.68M-param head",
+            "Iteratively built up a PEFT architecture: started with LoRA on attention (q,v) only (72.65% top-1, 0.69% params), added AdaptFormer to adapt the frozen MLP (+1.2pp), then extended depth/rank/resolution and added photometric augmentation (79.3%), isolating the contribution of each change",
+            "Final depth-partitioned scheme: prefix tuning in early blocks (generic low-level features, light nudge needed), LoRA + AdaptFormer in later blocks (fine-grained discrimination, more capacity needed), BitFit throughout. Trained only 1.93% of ViT-B/16’s parameters to reach 79.99% val / 79.92% test, beating a two-model full fine-tuning ensemble (79.84%/79.05%) on the same 2-GPU-hour/48GB budget",
+        ],
+        pics: ["/images/DeepLearning/1.png"],
+        skills: ["PyTorch", "Vision Transformer", "LoRA", "AdaptFormer", "PEFT", "Data Augmentation"],
         link: "",
     },
     {
@@ -110,4 +114,13 @@ const projects = [
     // },
 ]
 
-export const projectList = projects.filter((p) => p.title).map((p, i) => ({ ...p, number: String(i + 1).padStart(2, "0") }));
+// `description` may be a string or an array of bullet strings.
+// Cards and the table get a plain string; the popup gets `bullets` too.
+export const projectList = projects
+    .filter((p) => p.title)
+    .map((p, i) => ({
+        ...p,
+        number: String(i + 1).padStart(2, "0"),
+        bullets: Array.isArray(p.description) ? p.description : null,
+        description: Array.isArray(p.description) ? p.description.join(" ") : p.description,
+    }));
